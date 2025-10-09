@@ -329,15 +329,15 @@ MulticopterAttitudeControl::Run()
 				}
 			}
 
-			// publish rate setpoint
-			vehicle_rates_setpoint_s rates_setpoint{};
-			rates_setpoint.roll = rates_sp(0);
-			rates_setpoint.pitch = rates_sp(1);
-			rates_setpoint.yaw = rates_sp(2);
-			_thrust_setpoint_body.copyTo(rates_setpoint.thrust_body);
-			rates_setpoint.timestamp = hrt_absolute_time();
+			// publish rate setpoint - DISABLED
+			// vehicle_rates_setpoint_s rates_setpoint{};
+			// rates_setpoint.roll = rates_sp(0);
+			// rates_setpoint.pitch = rates_sp(1);
+			// rates_setpoint.yaw = rates_sp(2);
+			// _thrust_setpoint_body.copyTo(rates_setpoint.thrust_body);
+			// rates_setpoint.timestamp = hrt_absolute_time();
 
-			_vehicle_rates_setpoint_pub.publish(rates_setpoint);
+			// _vehicle_rates_setpoint_pub.publish(rates_setpoint);
 		}
 
 		if (_landed) {

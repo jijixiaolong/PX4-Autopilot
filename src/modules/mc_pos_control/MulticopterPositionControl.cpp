@@ -524,19 +524,19 @@ void MulticopterPositionControl::Run()
 				_control.update(dt);
 			}
 
-			// Publish internal position control setpoints
+			// Publish internal position control setpoints - DISABLED
 			// on top of the input/feed-forward setpoints these containt the PID corrections
 			// This message is used by other modules (such as Landdetector) to determine vehicle intention.
-			vehicle_local_position_setpoint_s local_pos_sp{};
-			_control.getLocalPositionSetpoint(local_pos_sp);
-			local_pos_sp.timestamp = hrt_absolute_time();
-			_local_pos_sp_pub.publish(local_pos_sp);
+			// vehicle_local_position_setpoint_s local_pos_sp{};
+			// _control.getLocalPositionSetpoint(local_pos_sp);
+			// local_pos_sp.timestamp = hrt_absolute_time();
+			// _local_pos_sp_pub.publish(local_pos_sp);
 
-			// Publish attitude setpoint output
-			vehicle_attitude_setpoint_s attitude_setpoint{};
-			_control.getAttitudeSetpoint(attitude_setpoint);
-			attitude_setpoint.timestamp = hrt_absolute_time();
-			_vehicle_attitude_setpoint_pub.publish(attitude_setpoint);
+			// Publish attitude setpoint output - DISABLED
+			// vehicle_attitude_setpoint_s attitude_setpoint{};
+			// _control.getAttitudeSetpoint(attitude_setpoint);
+			// attitude_setpoint.timestamp = hrt_absolute_time();
+			// _vehicle_attitude_setpoint_pub.publish(attitude_setpoint);
 
 		} else {
 			// an update is necessary here because otherwise the takeoff state doesn't get skipped with non-altitude-controlled modes
@@ -544,16 +544,16 @@ void MulticopterPositionControl::Run()
 						    vehicle_local_position.timestamp_sample);
 		}
 
-		// Publish takeoff status
-		const uint8_t takeoff_state = static_cast<uint8_t>(_takeoff.getTakeoffState());
+		// Publish takeoff status - DISABLED
+		// const uint8_t takeoff_state = static_cast<uint8_t>(_takeoff.getTakeoffState());
 
-		if (takeoff_state != _takeoff_status_pub.get().takeoff_state
-		    || !isEqualF(_tilt_limit_slew_rate.getState(), _takeoff_status_pub.get().tilt_limit)) {
-			_takeoff_status_pub.get().takeoff_state = takeoff_state;
-			_takeoff_status_pub.get().tilt_limit = _tilt_limit_slew_rate.getState();
-			_takeoff_status_pub.get().timestamp = hrt_absolute_time();
-			_takeoff_status_pub.update();
-		}
+		// if (takeoff_state != _takeoff_status_pub.get().takeoff_state
+		//     || !isEqualF(_tilt_limit_slew_rate.getState(), _takeoff_status_pub.get().tilt_limit)) {
+		// 	_takeoff_status_pub.get().takeoff_state = takeoff_state;
+		// 	_takeoff_status_pub.get().tilt_limit = _tilt_limit_slew_rate.getState();
+		// 	_takeoff_status_pub.get().timestamp = hrt_absolute_time();
+		// 	_takeoff_status_pub.update();
+		// }
 	}
 
 	perf_end(_cycle_perf);

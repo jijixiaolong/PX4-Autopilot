@@ -1,0 +1,12 @@
+module_name: My Control
+parameters: []
+
+work_queue:
+  default: hp_default
+
+depends:
+  uorb:
+    subscriptions:
+      - vehicle_attitude
+      - vehicle_local_position
+      - vehicle_angular_velocity

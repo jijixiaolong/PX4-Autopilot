@@ -216,11 +216,11 @@ MulticopterRateControl::Run()
 			// run rate controller
 			const Vector3f att_control = _rate_control.update(rates, _rates_setpoint, angular_accel, dt, _maybe_landed || _landed);
 
-			// publish rate controller status
-			rate_ctrl_status_s rate_ctrl_status{};
-			_rate_control.getRateControlStatus(rate_ctrl_status);
-			rate_ctrl_status.timestamp = hrt_absolute_time();
-			_controller_status_pub.publish(rate_ctrl_status);
+			// publish rate controller status - DISABLED
+			// rate_ctrl_status_s rate_ctrl_status{};
+			// _rate_control.getRateControlStatus(rate_ctrl_status);
+			// rate_ctrl_status.timestamp = hrt_absolute_time();
+			// _controller_status_pub.publish(rate_ctrl_status);
 
 			// publish thrust and torque setpoints
 			vehicle_thrust_setpoint_s vehicle_thrust_setpoint{};
@@ -249,13 +249,13 @@ MulticopterRateControl::Run()
 				}
 			}
 
-			vehicle_thrust_setpoint.timestamp_sample = angular_velocity.timestamp_sample;
-			vehicle_thrust_setpoint.timestamp = hrt_absolute_time();
-			_vehicle_thrust_setpoint_pub.publish(vehicle_thrust_setpoint);
+			// vehicle_thrust_setpoint.timestamp_sample = angular_velocity.timestamp_sample;
+			// vehicle_thrust_setpoint.timestamp = hrt_absolute_time();
+			// _vehicle_thrust_setpoint_pub.publish(vehicle_thrust_setpoint);
 
-			vehicle_torque_setpoint.timestamp_sample = angular_velocity.timestamp_sample;
-			vehicle_torque_setpoint.timestamp = hrt_absolute_time();
-			_vehicle_torque_setpoint_pub.publish(vehicle_torque_setpoint);
+			// vehicle_torque_setpoint.timestamp_sample = angular_velocity.timestamp_sample;
+			// vehicle_torque_setpoint.timestamp = hrt_absolute_time();
+			// _vehicle_torque_setpoint_pub.publish(vehicle_torque_setpoint);
 
 			updateActuatorControlsStatus(vehicle_torque_setpoint, dt);
 
@@ -276,15 +276,15 @@ void MulticopterRateControl::updateActuatorControlsStatus(const vehicle_torque_s
 
 	if (_energy_integration_time > 500e-3f) {
 
-		actuator_controls_status_s status;
-		status.timestamp = vehicle_torque_setpoint.timestamp;
+		// actuator_controls_status_s status;
+		// status.timestamp = vehicle_torque_setpoint.timestamp;
 
 		for (int i = 0; i < 3; i++) {
-			status.control_power[i] = _control_energy[i] / _energy_integration_time;
+			// status.control_power[i] = _control_energy[i] / _energy_integration_time;
 			_control_energy[i] = 0.f;
 		}
 
-		_actuator_controls_status_pub.publish(status);
+		// _actuator_controls_status_pub.publish(status);
 		_energy_integration_time = 0.f;
 	}
 }
