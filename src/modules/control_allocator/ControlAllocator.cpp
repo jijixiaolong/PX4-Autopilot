@@ -49,7 +49,7 @@
 using namespace matrix;
 using namespace time_literals;
 
-ControlAllocator::ControlAllocator() :
+ControlAllocator::ControlAllocator() :  //构造函数
 	ModuleParams(nullptr),
 	ScheduledWorkItem(MODULE_NAME, px4::wq_configurations::rate_ctrl),
 	_loop_perf(perf_alloc(PC_ELAPSED, MODULE_NAME": cycle"))
@@ -57,9 +57,9 @@ ControlAllocator::ControlAllocator() :
 	_control_allocator_status_pub[0].advertise();
 	_control_allocator_status_pub[1].advertise();
 
-	_actuator_motors_pub.advertise();
-	_actuator_servos_pub.advertise();
-	_actuator_servos_trim_pub.advertise();
+	// _actuator_motors_pub.advertise();
+	// _actuator_servos_pub.advertise();
+	// _actuator_servos_trim_pub.advertise();
 
 	for (int i = 0; i < MAX_NUM_MOTORS; ++i) {
 		char buffer[17];
@@ -487,9 +487,8 @@ ControlAllocator::update_effectiveness_matrix_if_needed(EffectivenessUpdateReaso
 		ActuatorEffectiveness::ActuatorVector slew_rate[ActuatorEffectiveness::MAX_NUM_MATRICES];
 		int actuator_idx = 0;
 		int actuator_idx_matrix[ActuatorEffectiveness::MAX_NUM_MATRICES] {};
-
-		actuator_servos_trim_s trims{};
-		static_assert(actuator_servos_trim_s::NUM_CONTROLS == actuator_servos_s::NUM_CONTROLS, "size mismatch");
+		// actuator_servos_trim_s trims{};
+		// static_assert(actuator_servos_trim_s::NUM_CONTROLS == actuator_servos_s::NUM_CONTROLS, "size mismatch");
 
 		for (int actuator_type = 0; actuator_type < (int)ActuatorType::COUNT; ++actuator_type) {
 			_num_actuators[actuator_type] = config.num_actuators[actuator_type];
@@ -528,7 +527,7 @@ ControlAllocator::update_effectiveness_matrix_if_needed(EffectivenessUpdateReaso
 
 					minimum[selected_matrix](actuator_idx_matrix[selected_matrix]) = -1.f;
 					slew_rate[selected_matrix](actuator_idx_matrix[selected_matrix]) = _params.slew_rate_servos[actuator_type_idx];
-					trims.trim[actuator_type_idx] = config.trim[selected_matrix](actuator_idx_matrix[selected_matrix]);
+					// trims.trim[actuator_type_idx] = config.trim[selected_matrix](actuator_idx_matrix[selected_matrix]);
 
 				} else {
 					minimum[selected_matrix](actuator_idx_matrix[selected_matrix]) = -1.f;
@@ -593,61 +592,62 @@ ControlAllocator::update_effectiveness_matrix_if_needed(EffectivenessUpdateReaso
 					config.linearization_point[i], total_num_actuators, reason == EffectivenessUpdateReason::CONFIGURATION_UPDATE);
 		}
 
-		trims.timestamp = hrt_absolute_time();
-		_actuator_servos_trim_pub.publish(trims);
+		// trims.timestamp = hrt_absolute_time();
+		// _actuator_servos_trim_pub.publish(trims);
 	}
 }
 
 void
 ControlAllocator::publish_control_allocator_status(int matrix_index)
 {
-	control_allocator_status_s control_allocator_status{};
-	control_allocator_status.timestamp = hrt_absolute_time();
-
-	// TODO: disabled motors (?)
-
-	// Allocated control
-	const matrix::Vector<float, NUM_AXES> &allocated_control = _control_allocation[matrix_index]->getAllocatedControl();
-
-	// Unallocated control
-	const matrix::Vector<float, NUM_AXES> unallocated_control = _control_allocation[matrix_index]->getControlSetpoint() -
-			allocated_control;
-	control_allocator_status.unallocated_torque[0] = unallocated_control(0);
-	control_allocator_status.unallocated_torque[1] = unallocated_control(1);
-	control_allocator_status.unallocated_torque[2] = unallocated_control(2);
-	control_allocator_status.unallocated_thrust[0] = unallocated_control(3);
-	control_allocator_status.unallocated_thrust[1] = unallocated_control(4);
-	control_allocator_status.unallocated_thrust[2] = unallocated_control(5);
-
-	// override control_allocator_status in customized saturation logic for certain effectiveness types
-	_actuator_effectiveness->getUnallocatedControl(matrix_index, control_allocator_status);
-
-	// Allocation success flags
-	control_allocator_status.torque_setpoint_achieved = (Vector3f(control_allocator_status.unallocated_torque[0],
-			control_allocator_status.unallocated_torque[1],
-			control_allocator_status.unallocated_torque[2]).norm_squared() < 1e-6f);
-	control_allocator_status.thrust_setpoint_achieved = (Vector3f(control_allocator_status.unallocated_thrust[0],
-			control_allocator_status.unallocated_thrust[1],
-			control_allocator_status.unallocated_thrust[2]).norm_squared() < 1e-6f);
-
-	// Actuator saturation
-	const matrix::Vector<float, NUM_ACTUATORS> &actuator_sp = _control_allocation[matrix_index]->getActuatorSetpoint();
-	const matrix::Vector<float, NUM_ACTUATORS> &actuator_min = _control_allocation[matrix_index]->getActuatorMin();
-	const matrix::Vector<float, NUM_ACTUATORS> &actuator_max = _control_allocation[matrix_index]->getActuatorMax();
-
-	for (int i = 0; i < NUM_ACTUATORS; i++) {
-		if (actuator_sp(i) > (actuator_max(i) - FLT_EPSILON)) {
-			control_allocator_status.actuator_saturation[i] = control_allocator_status_s::ACTUATOR_SATURATION_UPPER;
-
-		} else if (actuator_sp(i) < (actuator_min(i) + FLT_EPSILON)) {
-			control_allocator_status.actuator_saturation[i] = control_allocator_status_s::ACTUATOR_SATURATION_LOWER;
-		}
-	}
-
-	// Handled motor failures
-	control_allocator_status.handled_motor_failure_mask = _handled_motor_failure_bitmask;
-
-	_control_allocator_status_pub[matrix_index].publish(control_allocator_status);
+	// Status publishing disabled.
+	// control_allocator_status_s control_allocator_status{};
+	// control_allocator_status.timestamp = hrt_absolute_time();
+	//
+	// // TODO: disabled motors (?)
+	//
+	// // Allocated control
+	// const matrix::Vector<float, NUM_AXES> &allocated_control = _control_allocation[matrix_index]->getAllocatedControl();
+	//
+	// // Unallocated control
+	// const matrix::Vector<float, NUM_AXES> unallocated_control = _control_allocation[matrix_index]->getControlSetpoint() -
+	// 		allocated_control;
+	// control_allocator_status.unallocated_torque[0] = unallocated_control(0);
+	// control_allocator_status.unallocated_torque[1] = unallocated_control(1);
+	// control_allocator_status.unallocated_torque[2] = unallocated_control(2);
+	// control_allocator_status.unallocated_thrust[0] = unallocated_control(3);
+	// control_allocator_status.unallocated_thrust[1] = unallocated_control(4);
+	// control_allocator_status.unallocated_thrust[2] = unallocated_control(5);
+	//
+	// // override control_allocator_status in customized saturation logic for certain effectiveness types
+	// _actuator_effectiveness->getUnallocatedControl(matrix_index, control_allocator_status);
+	//
+	// // Allocation success flags
+	// control_allocator_status.torque_setpoint_achieved = (Vector3f(control_allocator_status.unallocated_torque[0],
+	// 		control_allocator_status.unallocated_torque[1],
+	// 		control_allocator_status.unallocated_torque[2]).norm_squared() < 1e-6f);
+	// control_allocator_status.thrust_setpoint_achieved = (Vector3f(control_allocator_status.unallocated_thrust[0],
+	// 		control_allocator_status.unallocated_thrust[1],
+	// 		control_allocator_status.unallocated_thrust[2]).norm_squared() < 1e-6f);
+	//
+	// // Actuator saturation
+	// const matrix::Vector<float, NUM_ACTUATORS> &actuator_sp = _control_allocation[matrix_index]->getActuatorSetpoint();
+	// const matrix::Vector<float, NUM_ACTUATORS> &actuator_min = _control_allocation[matrix_index]->getActuatorMin();
+	// const matrix::Vector<float, NUM_ACTUATORS> &actuator_max = _control_allocation[matrix_index]->getActuatorMax();
+	//
+	// for (int i = 0; i < NUM_ACTUATORS; i++) {
+	// 	if (actuator_sp(i) > (actuator_max(i) - FLT_EPSILON)) {
+	// 		control_allocator_status.actuator_saturation[i] = control_allocator_status_s::ACTUATOR_SATURATION_UPPER;
+	//
+	// 	} else if (actuator_sp(i) < (actuator_min(i) + FLT_EPSILON)) {
+	// 		control_allocator_status.actuator_saturation[i] = control_allocator_status_s::ACTUATOR_SATURATION_LOWER;
+	// 	}
+	// }
+	//
+	// // Handled motor failures
+	// control_allocator_status.handled_motor_failure_mask = _handled_motor_failure_bitmask;
+	//
+	// _control_allocator_status_pub[matrix_index].publish(control_allocator_status);
 }
 
 void
@@ -657,62 +657,72 @@ ControlAllocator::publish_actuator_controls()
 		return;
 	}
 
-	actuator_motors_s actuator_motors;
-	actuator_motors.timestamp = hrt_absolute_time();
-	actuator_motors.timestamp_sample = _timestamp_sample;
-
-	actuator_servos_s actuator_servos;
-	actuator_servos.timestamp = actuator_motors.timestamp;
-	actuator_servos.timestamp_sample = _timestamp_sample;
-
-	actuator_motors.reversible_flags = _param_r_rev.get();
-
-	int actuator_idx = 0;
-	int actuator_idx_matrix[ActuatorEffectiveness::MAX_NUM_MATRICES] {};
-
-	uint32_t stopped_motors = _actuator_effectiveness->getStoppedMotors() | _handled_motor_failure_bitmask;
-
-	// motors
-	int motors_idx;
-
-	for (motors_idx = 0; motors_idx < _num_actuators[0] && motors_idx < actuator_motors_s::NUM_CONTROLS; motors_idx++) {
-		int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
-		float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
-		actuator_motors.control[motors_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
-
-		if (stopped_motors & (1u << motors_idx)) {
-			actuator_motors.control[motors_idx] = NAN;
-		}
-
-		++actuator_idx_matrix[selected_matrix];
-		++actuator_idx;
-	}
-
-	for (int i = motors_idx; i < actuator_motors_s::NUM_CONTROLS; i++) {
-		actuator_motors.control[i] = NAN;
-	}
-
-	_actuator_motors_pub.publish(actuator_motors);
-
-	// servos
-	if (_num_actuators[1] > 0) {
-		int servos_idx;
-
-		for (servos_idx = 0; servos_idx < _num_actuators[1] && servos_idx < actuator_servos_s::NUM_CONTROLS; servos_idx++) {
-			int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
-			float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
-			actuator_servos.control[servos_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
-			++actuator_idx_matrix[selected_matrix];
-			++actuator_idx;
-		}
-
-		for (int i = servos_idx; i < actuator_servos_s::NUM_CONTROLS; i++) {
-			actuator_servos.control[i] = NAN;
-		}
-
-		_actuator_servos_pub.publish(actuator_servos);
-	}
+	// Publishing actuator_motors / actuator_servos outputs is disabled.
 }
+// ControlAllocator::publish_actuator_controls()
+// {
+// 	if (!_publish_controls) {
+// 		return;
+// 	}
+
+// 	actuator_motors_s actuator_motors;
+// 	actuator_motors.timestamp = hrt_absolute_time();
+// 	actuator_motors.timestamp_sample = _timestamp_sample;
+
+// 	actuator_servos_s actuator_servos;
+// 	actuator_servos.timestamp = actuator_motors.timestamp;
+// 	actuator_servos.timestamp_sample = _timestamp_sample;
+
+// 	actuator_motors.reversible_flags = _param_r_rev.get();
+
+// 	int actuator_idx = 0;
+// 	int actuator_idx_matrix[ActuatorEffectiveness::MAX_NUM_MATRICES] {};
+
+// 	uint32_t stopped_motors = _actuator_effectiveness->getStoppedMotors()
+// 				  | _handled_motor_failure_bitmask
+// 				  | _motor_stop_mask;
+
+// 	// motors
+// 	int motors_idx;
+
+// 	for (motors_idx = 0; motors_idx < _num_actuators[0] && motors_idx < actuator_motors_s::NUM_CONTROLS; motors_idx++) {
+// 		int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
+// 		float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
+// 		actuator_motors.control[motors_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
+
+// 		if (stopped_motors & (1u << motors_idx)) {
+// 			actuator_motors.control[motors_idx] = NAN;
+// 		}
+
+// 		++actuator_idx_matrix[selected_matrix];
+// 		++actuator_idx;
+// 	}
+
+// 	for (int i = motors_idx; i < actuator_motors_s::NUM_CONTROLS; i++) {
+// 		actuator_motors.control[i] = NAN;
+// 	}
+
+// 	_actuator_motors_pub.publish(actuator_motors);
+
+// 	// servos
+// 	if (_num_actuators[1] > 0) {
+// 		int servos_idx;
+
+// 		for (servos_idx = 0; servos_idx < _num_actuators[1] && servos_idx < actuator_servos_s::NUM_CONTROLS; servos_idx++) {
+// 			int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
+// 			float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
+// 			actuator_servos.control[servos_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
+// 			++actuator_idx_matrix[selected_matrix];
+// 			++actuator_idx;
+// 		}
+
+// 		for (int i = servos_idx; i < actuator_servos_s::NUM_CONTROLS; i++) {
+// 			actuator_servos.control[i] = NAN;
+// 		}
+
+// 		_actuator_servos_pub.publish(actuator_servos);
+// 	}
+// }
 
 void
 ControlAllocator::check_for_motor_failures()

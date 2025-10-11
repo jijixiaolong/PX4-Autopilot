@@ -1,0 +1,5 @@
+menuconfig MODULES_MYCONTROL
+	bool "mycontrol"
+	default n
+	---help---
+		Enable support for the mycontrol actuator test module

@@ -1,0 +1,97 @@
+module_name: MyControl
+
+parameters:
+  - group: MyControl
+    definitions:
+      MYC_MTR0:
+        description:
+          short: Motor channel 0 command
+          long: |
+            Constant command for actuator_motors channel 0 while the vehicle is armed.
+            Range 0..1.
+        type: float
+        min: 0.0
+        max: 1.0
+        default: 0.5
+        decimal: 2
+        increment: 0.01
+      MYC_MTR1:
+        description:
+          short: Motor channel 1 command
+          long: |
+            Constant command for actuator_motors channel 1 while the vehicle is armed.
+            Range 0..1.
+        type: float
+        min: 0.0
+        max: 1.0
+        default: 0.5
+        decimal: 2
+        increment: 0.01
+      MYC_MTR2:
+        description:
+          short: Motor channel 2 command
+          long: |
+            Constant command for actuator_motors channel 2 while the vehicle is armed.
+            Range 0..1.
+        type: float
+        min: 0.0
+        max: 1.0
+        default: 0.5
+        decimal: 2
+        increment: 0.01
+      MYC_MTR3:
+        description:
+          short: Motor channel 3 command
+          long: |
+            Constant command for actuator_motors channel 3 while the vehicle is armed.
+            Range 0..1.
+        type: float
+        min: 0.0
+        max: 1.0
+        default: 0.5
+        decimal: 2
+        increment: 0.01
+      MYC_NUM_MOTORS:
+        description:
+          short: Number of motors to drive
+          long: |
+            Defines how many actuator_motors.control[] entries are set to the constant command.
+            Remaining channels are published as NaN to keep them inactive.
+        type: int32
+        min: 0
+        max: 12
+        default: 4
+      MYC_SRV0:
+        description:
+          short: Servo channel 0 command
+          long: |
+            Constant command for actuator_servos channel 0 while the vehicle is armed.
+            Range -1..1.
+        type: float
+        min: -1.0
+        max: 1.0
+        default: 0.0
+        decimal: 2
+        increment: 0.01
+      MYC_SRV1:
+        description:
+          short: Servo channel 1 command
+          long: |
+            Constant command for actuator_servos channel 1 while the vehicle is armed.
+            Range -1..1.
+        type: float
+        min: -1.0
+        max: 1.0
+        default: 0.0
+        decimal: 2
+        increment: 0.01
+      MYC_NUM_SERVOS:
+        description:
+          short: Number of servos to drive
+          long: |
+            Defines how many actuator_servos.control[] entries are set to the constant command.
+            Remaining channels are published as NaN to keep them inactive.
+        type: int32
+        min: 0
+        max: 8
+        default: 2
