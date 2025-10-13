@@ -57,8 +57,9 @@ ControlAllocator::ControlAllocator() :
 	_control_allocator_status_pub[0].advertise();
 	_control_allocator_status_pub[1].advertise();
 
-	_actuator_motors_pub.advertise();
-	_actuator_servos_pub.advertise();
+	// 注释掉 actuator_motors 和 actuator_servos 的 advertise，屏蔽输出
+	// _actuator_motors_pub.advertise();
+	// _actuator_servos_pub.advertise();
 	_actuator_servos_trim_pub.advertise();
 
 	for (int i = 0; i < MAX_NUM_MOTORS; ++i) {
@@ -657,61 +658,64 @@ ControlAllocator::publish_actuator_controls()
 		return;
 	}
 
-	actuator_motors_s actuator_motors;
-	actuator_motors.timestamp = hrt_absolute_time();
-	actuator_motors.timestamp_sample = _timestamp_sample;
+	// 屏蔽 actuator_motors 和 actuator_servos 的发布
+	// 注释掉所有相关代码以避免编译警告
 
-	actuator_servos_s actuator_servos;
-	actuator_servos.timestamp = actuator_motors.timestamp;
-	actuator_servos.timestamp_sample = _timestamp_sample;
+	// actuator_motors_s actuator_motors;
+	// actuator_motors.timestamp = hrt_absolute_time();
+	// actuator_motors.timestamp_sample = _timestamp_sample;
 
-	actuator_motors.reversible_flags = _param_r_rev.get();
+	// actuator_servos_s actuator_servos;
+	// actuator_servos.timestamp = actuator_motors.timestamp;
+	// actuator_servos.timestamp_sample = _timestamp_sample;
 
-	int actuator_idx = 0;
-	int actuator_idx_matrix[ActuatorEffectiveness::MAX_NUM_MATRICES] {};
+	// actuator_motors.reversible_flags = _param_r_rev.get();
 
-	uint32_t stopped_motors = _actuator_effectiveness->getStoppedMotors() | _handled_motor_failure_bitmask;
+	// int actuator_idx = 0;
+	// int actuator_idx_matrix[ActuatorEffectiveness::MAX_NUM_MATRICES] {};
+
+	// uint32_t stopped_motors = _actuator_effectiveness->getStoppedMotors() | _handled_motor_failure_bitmask;
 
 	// motors
-	int motors_idx;
+	// int motors_idx;
 
-	for (motors_idx = 0; motors_idx < _num_actuators[0] && motors_idx < actuator_motors_s::NUM_CONTROLS; motors_idx++) {
-		int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
-		float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
-		actuator_motors.control[motors_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
+	// for (motors_idx = 0; motors_idx < _num_actuators[0] && motors_idx < actuator_motors_s::NUM_CONTROLS; motors_idx++) {
+	// 	int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
+	// 	float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
+	// 	actuator_motors.control[motors_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
 
-		if (stopped_motors & (1u << motors_idx)) {
-			actuator_motors.control[motors_idx] = NAN;
-		}
+	// 	if (stopped_motors & (1u << motors_idx)) {
+	// 		actuator_motors.control[motors_idx] = NAN;
+	// 	}
 
-		++actuator_idx_matrix[selected_matrix];
-		++actuator_idx;
-	}
+	// 	++actuator_idx_matrix[selected_matrix];
+	// 	++actuator_idx;
+	// }
 
-	for (int i = motors_idx; i < actuator_motors_s::NUM_CONTROLS; i++) {
-		actuator_motors.control[i] = NAN;
-	}
+	// for (int i = motors_idx; i < actuator_motors_s::NUM_CONTROLS; i++) {
+	// 	actuator_motors.control[i] = NAN;
+	// }
 
-	_actuator_motors_pub.publish(actuator_motors);
+	// _actuator_motors_pub.publish(actuator_motors);
 
 	// servos
-	if (_num_actuators[1] > 0) {
-		int servos_idx;
+	// if (_num_actuators[1] > 0) {
+	// 	int servos_idx;
 
-		for (servos_idx = 0; servos_idx < _num_actuators[1] && servos_idx < actuator_servos_s::NUM_CONTROLS; servos_idx++) {
-			int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
-			float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
-			actuator_servos.control[servos_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
-			++actuator_idx_matrix[selected_matrix];
-			++actuator_idx;
-		}
+	// 	for (servos_idx = 0; servos_idx < _num_actuators[1] && servos_idx < actuator_servos_s::NUM_CONTROLS; servos_idx++) {
+	// 		int selected_matrix = _control_allocation_selection_indexes[actuator_idx];
+	// 		float actuator_sp = _control_allocation[selected_matrix]->getActuatorSetpoint()(actuator_idx_matrix[selected_matrix]);
+	// 		actuator_servos.control[servos_idx] = PX4_ISFINITE(actuator_sp) ? actuator_sp : NAN;
+	// 		++actuator_idx_matrix[selected_matrix];
+	// 		++actuator_idx;
+	// 	}
 
-		for (int i = servos_idx; i < actuator_servos_s::NUM_CONTROLS; i++) {
-			actuator_servos.control[i] = NAN;
-		}
+	// 	for (int i = servos_idx; i < actuator_servos_s::NUM_CONTROLS; i++) {
+	// 		actuator_servos.control[i] = NAN;
+	// 	}
 
-		_actuator_servos_pub.publish(actuator_servos);
-	}
+	// 	_actuator_servos_pub.publish(actuator_servos);
+	// }
 }
 
 void

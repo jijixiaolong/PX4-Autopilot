@@ -1,0 +1,5 @@
+menuconfig MODULES_CL
+	bool "cl"
+	default n
+	---help---
+		Enable support for the CL external control law module

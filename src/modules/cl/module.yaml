@@ -1,0 +1,163 @@
+module_name: CL
+
+parameters:
+  - group: CL
+    definitions:
+      CL_ENABLE:
+        description:
+          short: Enable external control law
+          long: >
+            Enables the custom control law integration. When disabled the module keeps outputs inactive.
+        type: int32
+        min: 0
+        max: 1
+        default: 0
+
+      CL_WP_RADIUS:
+        description:
+          short: Default waypoint acceptance radius
+          long: Horizontal distance used as the reach condition for waypoints provided to the control law.
+        type: float
+        min: 0
+        max: 1000
+        default: 20.0
+        unit: m
+
+      CL_TAKEOFF_SW:
+        description:
+          short: Takeoff switch default
+          long: Default value applied to CLinput.TakeoffSW when no external command is provided.
+        type: int32
+        min: 0
+        max: 1
+        default: 0
+
+      CL_MANUAL_SW:
+        description:
+          short: Manual flight switch default
+          long: Default value applied to CLinput.ManualSW when no external command is provided.
+        type: int32
+        min: 0
+        max: 1
+        default: 0
+
+      CL_MISSION_MODE:
+        description:
+          short: Mission/guide mode selector
+          long: Default value applied to CLinput.MissionGuiSW (0 route, 1 radar guidance, 2 seeker).
+        type: int32
+        min: 0
+        max: 2
+        default: 0
+
+      CL_UMBRELLA_SW:
+        description:
+          short: Umbrella deployment switch default
+          long: Default value applied to CLinput.UmbrellaOnSW when no external command is provided.
+        type: int32
+        min: 0
+        max: 1
+        default: 0
+
+      CL_GEAR_SW:
+        description:
+          short: Landing gear switch default
+          long: Default value applied to CLinput.LghOnSW when no external command is provided.
+        type: int32
+        min: 0
+        max: 1
+        default: 0
+
+      CL_TGT_LAT:
+        description:
+          short: Default target latitude
+          long: Latitude fallback used when no external target is provided.
+        type: float
+        min: -90
+        max: 90
+        default: 0
+        unit: deg
+
+      CL_TGT_LON:
+        description:
+          short: Default target longitude
+          long: Longitude fallback used when no external target is provided.
+        type: float
+        min: -180
+        max: 180
+        default: 0
+        unit: deg
+
+      CL_TGT_ALT:
+        description:
+          short: Default target altitude
+          long: >
+            Altitude fallback (MSL) used when no external target altitude is provided to the control law.
+        type: float
+        min: -1000
+        max: 10000
+        default: 0
+        unit: m
+
+      CL_TGT_VN:
+        description:
+          short: Default target north velocity
+        type: float
+        min: -200
+        max: 200
+        default: 0
+        unit: m/s
+
+      CL_TGT_VE:
+        description:
+          short: Default target east velocity
+        type: float
+        min: -200
+        max: 200
+        default: 0
+        unit: m/s
+
+      CL_TGT_VD:
+        description:
+          short: Default target down velocity
+        type: float
+        min: -200
+        max: 200
+        default: 0
+        unit: m/s
+
+      CL_SIGHT_LVL:
+        description:
+          short: Default horizontal sight angle
+        type: float
+        min: -180
+        max: 180
+        default: 0
+        unit: deg
+
+      CL_SIGHT_VER:
+        description:
+          short: Default vertical sight angle
+        type: float
+        min: -90
+        max: 90
+        default: 0
+        unit: deg
+
+      CL_SIGHT_LVL_D:
+        description:
+          short: Default horizontal sight angular rate
+        type: float
+        min: -180
+        max: 180
+        default: 0
+        unit: deg/s
+
+      CL_SIGHT_VER_D:
+        description:
+          short: Default vertical sight angular rate
+        type: float
+        min: -180
+        max: 180
+        default: 0
+        unit: deg/s
