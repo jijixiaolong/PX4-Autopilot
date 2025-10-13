@@ -87,6 +87,7 @@ private:
 	void parameters_update();
 	void publish_motor_setpoints(const ActuatorOutputs &outputs);
 	void publish_servo_setpoints(const ActuatorOutputs &outputs);
+	void update_subscriptions();
 
 	uORB::Subscription _vehicle_status_sub{ORB_ID(vehicle_status)};
 	uORB::Subscription _local_position_sub{ORB_ID(vehicle_local_position)};

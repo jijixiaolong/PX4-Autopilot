@@ -80,6 +80,43 @@ void MyControl::Run()  //主循环
 		parameters_update();
 	}
 
+	update_subscriptions();
+
+	ActuatorOutputs outputs{}; //执行器输出
+
+	// Initialise to NaN so unused channels stay inactive.
+	for (int i = 0; i < kMotorChannels; ++i) { //电机输出初始化为NaN
+		outputs.motors[i] = NAN;
+	}
+
+	for (int i = 0; i < kServoChannels; ++i) { //舵机输出初始化为NaN
+		outputs.servos[i] = NAN;
+	}
+
+	if (_armed) { //飞机解锁时
+		// -----------------------------------------------------------------
+		// 控制器模板：请用自定义控制律替换下面的赋值，计算电机 (0..3) 和舵机 (0..1) 指令。
+		// 当前可用状态：
+		//   _local_position（位置/速度）、_attitude（姿态四元数）、
+		//   _angular_velocity（机体系角速度）、_sensor_combined（陀螺/加速度）。
+		//   使用 *_valid 标志确认数据是否新鲜。
+		//_motor_commands 为参数定义输出值，可切换为自定义控制律
+		outputs.motors[0] = _motor_commands[0];
+		outputs.motors[1] = _motor_commands[1];
+		outputs.motors[2] = _motor_commands[2];
+		outputs.motors[3] = _motor_commands[3];
+
+		outputs.servos[0] = _servo_commands[0];
+		outputs.servos[1] = _servo_commands[1];
+		// -----------------------------------------------------------------
+	}
+
+	publish_motor_setpoints(outputs);
+	publish_servo_setpoints(outputs);
+}
+
+void MyControl::update_subscriptions()
+{
 	vehicle_status_s vehicle_status{}; //飞机状态
 
 	if (_vehicle_status_sub.update(&vehicle_status)) {
@@ -113,38 +150,6 @@ void MyControl::Run()  //主循环
 		_sensor_combined = sensor_combined;
 		_sensor_combined_valid = (hrt_elapsed_time(&_sensor_combined.timestamp) < 100_ms);
 	}
-
-	ActuatorOutputs outputs{}; //执行器输出
-
-	// Initialise to NaN so unused channels stay inactive.
-	for (int i = 0; i < kMotorChannels; ++i) { //电机输出初始化为NaN
-		outputs.motors[i] = NAN;
-	}
-
-	for (int i = 0; i < kServoChannels; ++i) { //舵机输出初始化为NaN
-		outputs.servos[i] = NAN;
-	}
-
-	if (_armed) { //飞机解锁时
-		// -----------------------------------------------------------------
-		// 控制器模板：请用自定义控制律替换下面的赋值，计算电机 (0..3) 和舵机 (0..1) 指令。
-		// 当前可用状态：
-		//   _local_position（位置/速度）、_attitude（姿态四元数）、
-		//   _angular_velocity（机体系角速度）、_sensor_combined（陀螺/加速度）。
-		//   使用 *_valid 标志确认数据是否新鲜。
-		//_motor_commands 为参数定义输出值，可切换为自定义控制律
-		outputs.motors[0] = _motor_commands[0];
-		outputs.motors[1] = _motor_commands[1];
-		outputs.motors[2] = _motor_commands[2];
-		outputs.motors[3] = _motor_commands[3];
-
-		outputs.servos[0] = _servo_commands[0];
-		outputs.servos[1] = _servo_commands[1];
-		// -----------------------------------------------------------------
-	}
-
-	publish_motor_setpoints(outputs);
-	publish_servo_setpoints(outputs);
 }
 
 void MyControl::publish_motor_setpoints(const ActuatorOutputs &outputs)  //发布电机输出
