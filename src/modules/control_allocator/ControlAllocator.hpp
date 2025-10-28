@@ -136,6 +136,8 @@ private:
 
 	void publish_control_allocator_status(int matrix_index);
 
+	void apply_motor_faults(actuator_motors_s &actuator_motors);
+
 	void publish_actuator_controls();
 
 	AllocationMethod _allocation_method_id{AllocationMethod::NONE};
@@ -212,11 +214,12 @@ private:
 	Params _params{};
 	bool _has_slew_rate{false};
 
-	DEFINE_PARAMETERS(
-		(ParamInt<px4::params::CA_AIRFRAME>) _param_ca_airframe,
-		(ParamInt<px4::params::CA_METHOD>) _param_ca_method,
-		(ParamInt<px4::params::CA_FAILURE_MODE>) _param_ca_failure_mode,
-		(ParamInt<px4::params::CA_R_REV>) _param_r_rev
-	)
+		DEFINE_PARAMETERS(
+			(ParamInt<px4::params::CA_AIRFRAME>) _param_ca_airframe,
+			(ParamInt<px4::params::CA_METHOD>) _param_ca_method,
+			(ParamInt<px4::params::CA_FAILURE_MODE>) _param_ca_failure_mode,
+			(ParamInt<px4::params::CA_R_REV>) _param_r_rev,
+			(ParamBool<px4::params::CA_FAULT_EN>) _param_ca_fault_en
+		)
 
-};
+	};

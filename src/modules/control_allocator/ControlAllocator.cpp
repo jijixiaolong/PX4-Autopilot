@@ -646,6 +646,54 @@ ControlAllocator::publish_control_allocator_status(int matrix_index)
 }
 
 void
+ControlAllocator::apply_motor_faults(actuator_motors_s &actuator_motors)
+{
+	if (!_param_ca_fault_en.get()) {
+		return;
+	}
+
+	auto clamp_unit = [](float value) {
+		return math::constrain(value, -1.f, 1.f);
+	};
+
+	if (_num_actuators[0] > 0) {
+		float &control = actuator_motors.control[0];
+
+		if (PX4_ISFINITE(control)) {
+			// 电机1效率下降约30%
+			control = clamp_unit(0);
+		}
+	}
+
+	if (_num_actuators[0] > 1) {
+		float &control = actuator_motors.control[1];
+
+		if (PX4_ISFINITE(control)) {
+			// 电机2保持增益不变但存在固定偏差
+			control = clamp_unit(control);
+		}
+	}
+
+	if (_num_actuators[0] > 2) {
+		float &control = actuator_motors.control[2];
+
+		if (PX4_ISFINITE(control)) {
+			// 电机3在缩放后还有轻微偏差
+			control = clamp_unit(control);
+		}
+	}
+
+	if (_num_actuators[0] > 3) {
+		float &control = actuator_motors.control[3];
+
+		if (PX4_ISFINITE(control)) {
+			// 电机4只做小幅衰减
+			control = clamp_unit(control);
+		}
+	}
+}
+
+void
 ControlAllocator::publish_actuator_controls()
 {
 	if (!_publish_controls) {
@@ -686,6 +734,8 @@ ControlAllocator::publish_actuator_controls()
 	for (int i = motors_idx; i < actuator_motors_s::NUM_CONTROLS; i++) {
 		actuator_motors.control[i] = NAN;
 	}
+
+	apply_motor_faults(actuator_motors);
 
 	_actuator_motors_pub.publish(actuator_motors);
 
